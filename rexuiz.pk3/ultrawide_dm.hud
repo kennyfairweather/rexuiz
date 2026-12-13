@@ -1,0 +1,15 @@
+sbar_health_position -65 6 9
+sbar_health_scale 1
+sbar_armor_position 65 6 9
+sbar_armor_scale 1
+sbar_score_position 0 46 9
+sbar_score_scale 0.9
+sbar_weapons_position 0 82 9
+sbar_weapons_scale 0.8
+sbar_weapons_show_ammo 1
+sbar_weapons_fadetime 4
+sbar_ammo_position -190 6 9
+sbar_ammo_scale 0.9
+sbar_showcurrentammo 1
+sbar_timer_position 0 10 1
+sbar_timer_scale 1.3
