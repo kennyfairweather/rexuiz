@@ -154,6 +154,7 @@ Future agents do **not** need to work around these per-map — they are already 
 3. **DM jail boxes (`ad_sepulcher` `"DM gameplay not supported!?!"`):** Native `info_player_deathmatch` spawns now remove themselves at `INITPRIO_LAST` in Coop/Single whenever `info_player_start` or `info_player_coop` spawns exist (`spawn.qh`, `entity.qc`, `info.qc`, commit `3b1d447e`).
 4. **Permanently invincible shielded enemies (`ad_sepulcher` `"Enemy protected by shield!"`):** Q1/AD `spawnflags & 8` collided with Rexuiz's `MONSTER_SPAWN_SHIELDED`. `monster.qc` (`1e91c816`) now strips `MONSTER_SPAWN_SHIELDED` unless the map has an entity targeting `"monster_shield_destroy"`.
 5. **Stretched map thumbnails in Coop Maps 4×4 grid:** `dialog_coopmaps.qc` (`6ae44a62`) uses `drawgetimagesize()` to preserve native thumbnail aspect ratios.
+6. **Pit-fall rescue (`saint` `trigger_deathpit`):** `trigger.qc` implements `spawnfunc_trigger_deathpit` — tracks each player's last safe on-ground ledge and, on pit touch, deals 20 HP damage and teleports them back with zero velocity (and kills monsters that fall in).
 
 ---
 
