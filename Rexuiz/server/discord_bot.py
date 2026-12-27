@@ -31,6 +31,7 @@ from discord.ext import tasks
 HOST = os.environ.get("REXUIZ_HOST", "127.0.0.1")
 CTS_DB = os.environ.get("CTS_RECORDS_DB", "/home/ubuntu/rexuiz-cts/records.sqlite")
 STATE_FILE = os.environ.get("BOT_STATE_FILE", "/home/ubuntu/rexuiz-bot/state.json")
+BANNER_FILE = os.environ.get("BOT_BANNER_FILE", "/home/ubuntu/rexuiz-bot/discord_banner.png")
 EXPLICIT_CHANNEL_ID = os.environ.get("DISCORD_CHANNEL_ID", "").strip()
 
 SERVERS = [
@@ -119,6 +120,8 @@ def build_status_embed(statuses: dict) -> discord.Embed:
         embed.add_field(name=f"{icon} {label} ({cnt}/{maxp})", value=body, inline=False)
 
     embed.set_footer(text="140.238.76.40 • Updates every 30s")
+    if os.path.exists(BANNER_FILE):
+        embed.set_image(url="attachment://discord_banner.png")
     return embed
 
 
@@ -223,7 +226,10 @@ class RexuizBot(discord.Client):
 
         if not edited:
             try:
-                msg = await ch.send(embed=embed)
+                if os.path.exists(BANNER_FILE):
+                    msg = await ch.send(embed=embed, file=discord.File(BANNER_FILE, filename="discord_banner.png"))
+                else:
+                    msg = await ch.send(embed=embed)
                 self.state["channel_id"] = ch.id
                 self.state["status_message_id"] = msg.id
                 self._save_state()
@@ -256,7 +262,11 @@ async def cmd_status(interaction: discord.Interaction):
         key: await asyncio.to_thread(query_server, HOST, port)
         for key, _, port in SERVERS
     }
-    await interaction.followup.send(embed=build_status_embed(statuses))
+    embed = build_status_embed(statuses)
+    if os.path.exists(BANNER_FILE):
+        await interaction.followup.send(embed=embed, file=discord.File(BANNER_FILE, filename="discord_banner.png"))
+    else:
+        await interaction.followup.send(embed=embed)
 
 
 @bot.tree.command(name="records", description="Show top 10 CTS records for a map")
