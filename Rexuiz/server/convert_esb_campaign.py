@@ -25,6 +25,7 @@ EP_TITLES = {
     1: ("Star Destroyer & Cloud City", "Bespin"),
     2: ("Hoth Echo Base", "Hoth"),
     3: ("Carbon-Freezing Chamber", "Carbonite"),
+    4: ("Death Star Imperial Citadel", "Death Star"),
 }
 
 MONSTER_MAP = {
@@ -68,7 +69,7 @@ def map_texture(raw: str, ep: int) -> str | None:
 
     # Skyboxes
     if "sky" in rl or "skies/" in rl:
-        return {1: "textures/esb/sky_bespin", 2: "textures/esb/sky_hoth", 3: "textures/esb/sky_carbon"}[ep]
+        return {1: "textures/esb/sky_bespin", 2: "textures/esb/sky_hoth", 3: "textures/esb/sky_carbon", 4: "textures/esb/sky_carbon"}[ep]
 
     # Teleporters & liquids
     if "tele" in rl or "portal" in rl:
@@ -99,7 +100,7 @@ def map_texture(raw: str, ep: int) -> str | None:
 
     # Doors & gates
     if "door" in rl or "gate" in rl or "exit" in rl:
-        return {1: "textures/esb/imp_corridor1", 2: "textures/esb/hoth_door", 3: "textures/esb/carbon_door"}[ep]
+        return {1: "textures/esb/imp_corridor1", 2: "textures/esb/hoth_door", 3: "textures/esb/carbon_door", 4: "textures/esb/carbon_door"}[ep]
 
     # Grates
     if "grate" in rl or "mesh" in rl or "grill" in rl:
@@ -107,6 +108,7 @@ def map_texture(raw: str, ep: int) -> str | None:
             1: pick_hash(rl, ["textures/esb/carbon_grate", "textures/esb/carbon_grate_amber"]),
             2: pick_hash(rl, ["textures/esb/carbon_grate_cyan", "textures/esb/carbon_grate"]),
             3: pick_hash(rl, ["textures/esb/carbon_grate_amber", "textures/esb/carbon_grate"]),
+            4: pick_hash(rl, ["textures/esb/carbon_grate_cyan", "textures/esb/carbon_grate_amber"]),
         }[ep]
 
     # Floors & ground
@@ -115,11 +117,13 @@ def map_texture(raw: str, ep: int) -> str | None:
             return pick_hash(rl, ["textures/esb/bespin_floor", "textures/esb/sd_deck", "textures/esb/carbon_grate"])
         if ep == 2:
             return pick_hash(rl, ["textures/esb/hoth_snow_floor", "textures/esb/hoth_floor", "textures/esb/sd_deck"])
+        if ep == 4:
+            return pick_hash(rl, ["textures/esb/sd_deck", "textures/esb/carbon_grate_cyan", "textures/esb/carbon_grate"])
         return pick_hash(rl, ["textures/esb/sd_deck", "textures/esb/carbon_grate_amber", "textures/esb/carbon_grate"])
 
     # Beams / pillars / trims / steps
     if any(w in rl for w in ("trim", "beam", "pillar", "col", "step", "stair", "pipe", "rail", "arch")):
-        if ep == 3:
+        if ep in (3, 4):
             return pick_hash(rl, ["textures/esb/carbon_pillar", "textures/esb/imp_beam"])
         return pick_hash(rl, ["textures/esb/imp_beam", "textures/esb/bespin_trim"])
 
@@ -152,6 +156,15 @@ def map_texture(raw: str, ep: int) -> str | None:
             "textures/esb/imp_corridor2",
             "textures/esb/imp_wall_grey2",
             "textures/esb/imp_beam",
+        ],
+        4: [
+            "textures/esb/sd_wall_dark",
+            "textures/esb/imp_lightpanel",
+            "textures/esb/imp_console",
+            "textures/esb/carbon_wall2",
+            "textures/esb/imp_corridor1",
+            "textures/esb/imp_wall_grey2",
+            "textures/esb/carbon_pillar",
         ],
     }
     return pick_hash(rl, pools[ep])
@@ -196,7 +209,7 @@ def convert_map(bsp_path: str, valid_tex: set[str]):
 
         # Chain level exits to *_esb
         if cls in ("trigger_changelevel", "target_changelevel"):
-            blk = re.sub(r'("map"\s+")(e[123]m\d+[a-z]?)(")', r"\1\2_esb\3", blk, flags=re.I)
+            blk = re.sub(r'("map"\s+")(e[1234]m\d+[a-z]?)(")', r"\1\2_esb\3", blk, flags=re.I)
             new_blocks.append(blk)
             continue
 
@@ -272,6 +285,7 @@ settemp_for_type all g_monster_skin_override 2
                 1: ((8, 16, 28), (42, 118, 185), (225, 242, 255)),
                 2: ((10, 22, 36), (92, 168, 220), (240, 250, 255)),
                 3: ((20, 10, 8), (195, 86, 26), (255, 224, 175)),
+                4: ((12, 10, 18), (145, 38, 48), (235, 225, 245)),
             }[ep]
             rad_col = ImageOps.colorize(rad, black=pal[0], mid=pal[1], white=pal[2])
             tmp_rad = f"/tmp/{new_name}_radar.jpg"
@@ -310,11 +324,11 @@ settemp_for_type all g_monster_skin_override 2
 
 def main():
     valid_tex = {fn[:-4] for fn in os.listdir(TEX_DIR) if fn.endswith(".jpg")}
-    bsps = sorted(glob.glob(os.path.join(SRC, "maps", "e[123]m*.bsp")))
-    print(f"Converting {len(bsps)} Episode 1-3 maps to ESB...")
+    bsps = sorted(glob.glob(os.path.join(SRC, "maps", "e[1234]m*.bsp")))
+    print(f"Converting {len(bsps)} Episode 1-4 maps to ESB...")
     for b in bsps:
         convert_map(b, valid_tex)
-    print("All 19 Episode 1-3 ESB maps converted cleanly!")
+    print(f"All {len(bsps)} Episode 1-4 ESB maps converted cleanly!")
 
 
 if __name__ == "__main__":
