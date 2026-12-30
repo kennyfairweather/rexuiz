@@ -9,7 +9,7 @@ Reference guide for importing **Quake 1 / Arcane Dimensions** maps into Rexuiz *
 - **Server Host:** `ubuntu@140.238.76.40`
   - **Coop data dir:** `/home/ubuntu/rexuiz-server/data/` (`rexuiz-coop.service`, port `26000`)
   - **CTS data dir:** `/home/ubuntu/rexuiz-cts/data/` (`rexuiz-cts.service`, port `26001`)
-  - **NEVER restart `rexuiz-coop.service` without explicit user permission.** Players may be mid-run. Apply map/pk3 changes live via RCON (`rcon exec server.cfg; rcon fs_rescan`).
+  - **Server restart rule:** Only restart `rexuiz-coop.service` or `rexuiz-cts.service` when **no other players** are connected (safe to restart automatically if empty or if only Kenny — `BustyC|aymore` / `Claymore` — is connected). If other players are online, do **not** restart without explicit permission; apply map/pk3 changes live via RCON (`rcon exec server.cfg; rcon fs_rescan`).
   - **NEVER commit `server.cfg` or `cts_server.cfg`** (contain private RCON/server passwords).
   - **Avoid macOS AppleDouble (`._*.pk3`) files** when copying from macOS (`COPYFILE_DISABLE=1` or copy individual files).
 - **Local Quake 1 Baseline Engine (macOS Apple Silicon):**
