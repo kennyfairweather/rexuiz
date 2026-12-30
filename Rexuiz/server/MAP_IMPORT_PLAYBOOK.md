@@ -158,9 +158,14 @@ Future agents do **not** need to work around these per-map — they are already 
 
 ---
 
-## 4. Quake 3 / DeFRaG → Rexuiz CTS Import Pitfalls
+## 4. Quake 3 / DeFRaG / Xonotic → Rexuiz CTS Import Checklist & Pitfalls
 
-- **Never use `pk3bsp` single-file zips** (e.g. `dl.defrag.racing/pk3bsp/`): they strip all textures/shaders and render as missing-texture checkerboards. Always use full `.pk3` packages (e.g. from `ws.q3df.org`).
+- **MANDATORY — Tag new CTS maps as `New` (`cts_maptypes.txt` bit 4):** Whenever **any** new `.pk3` maps are added to `/home/ubuntu/rexuiz-cts/data/`, you **MUST** run `backup_records.py` **before** restarting (or changing map on) `rexuiz-cts.service`:
+  ```bash
+  ssh ubuntu@140.238.76.40 'python3 /home/ubuntu/rexuiz-cts/backup_records.py'
+  ```
+  This indexes the new `.pk3`s into SQLite, sets bit `4` (`New`, active for 14 days) in `/home/ubuntu/rexuiz-cts/data/cts_maptypes.txt`, and generates any missing `.mapinfo` files. Because `race_maptypes_load()` caches `cts_maptypes.txt` in memory until map change/restart, restarting `rexuiz-cts.service` *before* running `backup_records.py` leaves the new maps untagged until the next map load/restart.
+- **Never use `pk3bsp` single-file zips** (e.g. `dl.defrag.racing/pk3bsp/`): they strip all textures/shaders and render as missing-texture checkerboards. Always use full `.pk3` packages (e.g. from `ws.q3df.org` or `dl.xonotic.fps.gratis`).
 - **Checkpoints / start / finish triggers not registering:** Custom Q3 trigger shaders sometimes omit `CONTENTS_SOLID (0x1)`, failing `g_trigger_collisions_exact 1`. Fix by adding to `maps/<map>.mapinfo`:
   ```text
   settemp_for_type all g_trigger_collisions_exact 0
